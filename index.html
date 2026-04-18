@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulseGrid | Gaming Analytics Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      /* ── Dashboard Navbar ─────────────────────── */
+      #dash-nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 1.4rem;
+        background: rgba(7, 17, 31, 0.88);
+        border-bottom: 1px solid rgba(167, 208, 255, 0.1);
+        backdrop-filter: blur(20px);
+      }
+
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        text-decoration: none;
+      }
+
+      .nav-brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #52d6ff, #ff8a5b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+      }
+
+      .nav-brand-name {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        background: linear-gradient(90deg, #52d6ff, #82ffc3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .nav-user {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .nav-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #52d6ff, #ff8a5b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        font-size: 0.88rem;
+        color: #07111f;
+        flex-shrink: 0;
+      }
+
+      .nav-user-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+      }
+
+      .nav-user-name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #ecf4ff;
+      }
+
+      .nav-user-role {
+        font-size: 0.72rem;
+        color: #7b94b2;
+      }
+
+      #logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.9rem;
+        background: rgba(255, 104, 116, 0.1);
+        border: 1px solid rgba(255, 104, 116, 0.25);
+        border-radius: 10px;
+        color: #ff6874;
+        font: 0.82rem "Instrument Sans", sans-serif;
+        cursor: pointer;
+        transition: background 200ms ease, border-color 200ms ease, transform 150ms ease;
+      }
+
+      #logout-btn:hover {
+        background: rgba(255, 104, 116, 0.18);
+        border-color: rgba(255, 104, 116, 0.5);
+        transform: translateY(-1px);
+      }
+
+      @media (max-width: 560px) {
+        .nav-user-info { display: none; }
+        #dash-nav { padding: 0.6rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Auth guard: check server session (OAuth) OR local session (demo login) -->
+    <script>
+      document.documentElement.style.visibility = "hidden";
+      (async function () {
+        try {
+          // 1. Try server session (real OAuth login)
+          const res  = await fetch("/api/me", { credentials: "include" });
+          const data = await res.json();
+          if (data.authenticated && data.user) {
+            sessionStorage.setItem("pg_user", JSON.stringify(data.user));
+            document.documentElement.style.visibility = "";
+            return;
+          }
+        } catch (_) {
+          // Server not running — fall through to local check
+        }
+        // 2. Fall back to sessionStorage (demo email/password login)
+        if (sessionStorage.getItem("pg_user")) {
+          document.documentElement.style.visibility = "";
+          return;
+        }
+        // 3. Not authenticated — go to login
+        window.location.replace("./login.html");
+      })();
+    </script>
+
+    <!-- Dashboard Navbar -->
+    <nav id="dash-nav" aria-label="PulseGrid navigation">
+      <a class="nav-brand" href="./index.html" aria-label="PulseGrid home">
+        <div class="nav-brand-icon" aria-hidden="true">⚡</div>
+        <span class="nav-brand-name">PulseGrid</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-user" id="nav-user-block">
+          <div class="nav-avatar" id="nav-avatar" aria-hidden="true">?</div>
+          <div class="nav-user-info">
+            <span class="nav-user-name" id="nav-user-name">Loading…</span>
+            <span class="nav-user-role">Live Ops Manager</span>
+          </div>
+        </div>
+        <button id="logout-btn" aria-label="Sign out">
+          <span aria-hidden="true">→</span> Sign out
+        </button>
+      </div>
+    </nav>
+
+    <div class="backdrop backdrop-left"></div>
+    <div class="backdrop backdrop-right"></div>
+
+    <main class="shell">
+      <section class="hero panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Live operations command center</p>
+          <h1>Gaming analytics dashboard for engagement, revenue, and player health.</h1>
+          <p class="hero-text">
+            Track how your titles perform across platform, region, and game mode with a
+            dashboard designed for studio leads, product teams, and live-ops managers.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <div class="pill-group" id="gameFilters" aria-label="Select game"></div>
+          <div class="pill-group" id="rangeFilters" aria-label="Select time range"></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" id="statsGrid"></section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Retention pulse</p>
+              <h2>7-day active players</h2>
+            </div>
+            <span class="badge positive" id="trendBadge">+0.0%</span>
+          </div>
+          <div class="chart-frame">
+            <svg id="trendChart" viewBox="0 0 700 280" role="img" aria-label="Active players trend chart"></svg>
+          </div>
+          <div class="chart-legend" id="trendLegend"></div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Revenue mix</p>
+              <h2>Top earning modes</h2>
+            </div>
+            <span class="badge neutral">Updated hourly</span>
+          </div>
+          <div class="bar-list" id="modeRevenue"></div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Regional load</p>
+              <h2>Match activity by region</h2>
+            </div>
+            <span class="badge warning">2 hotspots</span>
+          </div>
+          <div class="region-grid" id="regionGrid"></div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Cohort quality</p>
+              <h2>Player retention ladder</h2>
+            </div>
+            <span class="badge positive">Healthy</span>
+          </div>
+          <div class="cohort-list" id="cohortList"></div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Session intelligence</p>
+              <h2>Top stream and session signals</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th>Avg session</th>
+                  <th>Win rate</th>
+                  <th>Spend / player</th>
+                </tr>
+              </thead>
+              <tbody id="sessionTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel alerts-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Live ops watch</p>
+              <h2>Priority alerts</h2>
+            </div>
+          </div>
+          <div class="alerts-list" id="alertsList"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+    <script>
+      // Hydrate navbar with session user data
+      (function () {
+        const raw = sessionStorage.getItem("pg_user");
+        if (!raw) return;
+        try {
+          const user = JSON.parse(raw);
+          const avatarEl = document.getElementById("nav-avatar");
+          const nameEl   = document.getElementById("nav-user-name");
+          if (avatarEl) avatarEl.textContent = user.avatar || "?";
+          if (nameEl)   nameEl.textContent   = user.name  || user.email || "User";
+        } catch (e) { /* ignore */ }
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+          sessionStorage.removeItem("pg_user");
+          // Hit server logout (clears OAuth session cookie) then go to login
+          fetch("/auth/logout", { credentials: "include", redirect: "manual" })
+            .catch(() => {})
+            .finally(() => {
+              window.location.replace("./login.html");
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>

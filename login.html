@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulseGrid | Sign In</title>
+    <meta name="description" content="Sign in to PulseGrid — your live gaming analytics command center." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ── Reset & tokens ─────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg:          #07111f;
+        --panel:       rgba(9, 20, 38, 0.82);
+        --border:      rgba(167, 208, 255, 0.13);
+        --border-focus:rgba(82, 214, 255, 0.55);
+        --text:        #ecf4ff;
+        --muted:       #7b94b2;
+        --accent:      #52d6ff;
+        --accent-warm: #ff8a5b;
+        --accent-soft: #82ffc3;
+        --danger:      #ff6874;
+        --warning:     #ffbd59;
+        --radius-card: 28px;
+        --radius-input:14px;
+        --shadow-card: 0 40px 120px rgba(0,0,0,0.55), 0 0 0 1px var(--border);
+        --font-head:   "Space Grotesk", sans-serif;
+        --font-body:   "Instrument Sans", sans-serif;
+        --transition:  220ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      html, body {
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        overflow-x: hidden;
+      }
+
+      /* ── Canvas background ──────────────────────────────── */
+      #bg-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* ── Glow blobs ─────────────────────────────────────── */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        animation: drift 12s ease-in-out infinite alternate;
+      }
+      .blob-1 { width: 28rem; height: 28rem; background: rgba(82,214,255,0.18); top: -6rem; left: -8rem; animation-duration: 14s; }
+      .blob-2 { width: 22rem; height: 22rem; background: rgba(255,138,91,0.16); bottom: -4rem; right: -6rem; animation-duration: 18s; animation-delay: -6s; }
+      .blob-3 { width: 16rem; height: 16rem; background: rgba(130,255,195,0.12); top: 40%; left: 55%; animation-duration: 10s; animation-delay: -3s; }
+
+      @keyframes drift {
+        from { transform: translate(0, 0) scale(1); }
+        to   { transform: translate(30px, 20px) scale(1.08); }
+      }
+
+      /* ── Page layout ─────────────────────────────────────── */
+      .page {
+        position: relative;
+        z-index: 1;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      /* ── Left panel — info side ──────────────────────────── */
+      .info-side {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 4rem 3.5rem;
+        gap: 2.5rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .brand-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-family: var(--font-head);
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .info-headline {
+        font-family: var(--font-head);
+        font-size: clamp(2.3rem, 4vw, 3.8rem);
+        font-weight: 700;
+        line-height: 1.0;
+        letter-spacing: -0.045em;
+      }
+
+      .info-headline span {
+        background: linear-gradient(90deg, var(--accent) 0%, var(--accent-warm) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .info-body {
+        font-size: 1.05rem;
+        line-height: 1.72;
+        color: var(--muted);
+        max-width: 42ch;
+      }
+
+      /* ── Feature bullets ─────────────────────────────────── */
+      .features {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        opacity: 0;
+        transform: translateX(-16px);
+        animation: slide-in var(--transition) forwards;
+      }
+      .feature-item:nth-child(1) { animation-delay: 200ms; }
+      .feature-item:nth-child(2) { animation-delay: 340ms; }
+      .feature-item:nth-child(3) { animation-delay: 480ms; }
+
+      @keyframes slide-in {
+        to { opacity: 1; transform: translateX(0); }
+      }
+
+      .feature-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(82, 214, 255, 0.1);
+        border: 1px solid rgba(82, 214, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+        transition: background var(--transition), border-color var(--transition);
+      }
+
+      .feature-item:hover .feature-dot {
+        background: rgba(82, 214, 255, 0.18);
+        border-color: rgba(82, 214, 255, 0.45);
+      }
+
+      .feature-text strong {
+        display: block;
+        font-size: 0.94rem;
+        color: var(--text);
+        margin-bottom: 0.1rem;
+      }
+
+      .feature-text span {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      /* Live counter strip ───────────────────────────────── */
+      .live-strip {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .live-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+
+      .live-stat-value {
+        font-family: var(--font-head);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: -0.03em;
+      }
+
+      .live-stat-label {
+        font-size: 0.76rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      /* ── Right panel — form side ─────────────────────────── */
+      .form-side {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2rem;
+      }
+
+      /* ── Auth card ───────────────────────────────────────── */
+      .auth-card {
+        width: min(440px, 100%);
+        background: linear-gradient(160deg, rgba(13,25,43,0.92), rgba(7,17,31,0.88));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        backdrop-filter: blur(22px);
+        padding: 2.5rem;
+        opacity: 0;
+        transform: translateY(24px);
+        animation: card-enter 500ms cubic-bezier(0.34, 1.2, 0.64, 1) 100ms forwards;
+      }
+
+      @keyframes card-enter {
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ── Tab switcher ───────────────────────────────────── */
+      .tab-strip {
+        display: flex;
+        gap: 0;
+        background: rgba(255,255,255,0.05);
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 2rem;
+      }
+
+      .tab-btn {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font: 600 0.9rem var(--font-body);
+        padding: 0.6rem 0;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: background var(--transition), color var(--transition);
+        position: relative;
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(135deg, rgba(82,214,255,0.18), rgba(255,138,91,0.14));
+        color: var(--text);
+      }
+
+      /* ── Card header ────────────────────────────────────── */
+      .card-title {
+        font-family: var(--font-head);
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        margin-bottom: 0.35rem;
+      }
+
+      .card-sub {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-bottom: 1.75rem;
+        line-height: 1.5;
+      }
+
+      /* ── Forms ──────────────────────────────────────────── */
+      .auth-form {
+        display: none;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .auth-form.active {
+        display: flex;
+      }
+
+      /* ── Field groups ───────────────────────────────────── */
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .field-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .field-label a {
+        font-size: 0.8rem;
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        transition: color var(--transition);
+      }
+
+      .field-label a:hover { color: var(--accent-soft); }
+
+      /* ── Input wrapper ──────────────────────────────────── */
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 0.9rem;
+        color: var(--muted);
+        font-size: 1rem;
+        pointer-events: none;
+        transition: color var(--transition);
+        z-index: 1;
+      }
+
+      .input-wrap:focus-within .input-icon {
+        color: var(--accent);
+      }
+
+      .field-input {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-input);
+        padding: 0.85rem 2.8rem 0.85rem 2.6rem;
+        font: 0.94rem var(--font-body);
+        color: var(--text);
+        outline: none;
+        transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+        position: relative;
+      }
+
+      .field-input::placeholder { color: var(--muted); opacity: 0.7; }
+
+      .field-input:focus {
+        border-color: var(--border-focus);
+        background: rgba(82,214,255,0.04);
+        box-shadow: 0 0 0 3px rgba(82,214,255,0.12);
+      }
+
+      .field-input.error {
+        border-color: rgba(255,104,116,0.6);
+        box-shadow: 0 0 0 3px rgba(255,104,116,0.12);
+      }
+
+      .field-input.success {
+        border-color: rgba(130,255,195,0.5);
+      }
+
+      /* Password toggle ──────────────────────────────────── */
+      .pw-toggle {
+        position: absolute;
+        right: 0.9rem;
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 6px;
+        font-size: 1rem;
+        line-height: 1;
+        transition: color var(--transition), background var(--transition);
+        z-index: 2;
+      }
+
+      .pw-toggle:hover {
+        color: var(--accent);
+        background: rgba(82,214,255,0.08);
+      }
+
+      /* Status icon on right of input ─────────────────────── */
+      .input-status {
+        position: absolute;
+        right: 2.6rem;
+        font-size: 0.85rem;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity var(--transition);
+      }
+
+      .input-status.show { opacity: 1; }
+      .input-status.ok   { color: var(--accent-soft); }
+      .input-status.bad  { color: var(--danger); }
+
+      /* Field error message ──────────────────────────────── */
+      .field-error {
+        font-size: 0.78rem;
+        color: var(--danger);
+        min-height: 1em;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition: opacity 200ms ease, transform 200ms ease;
+      }
+
+      .field-error.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ── Password strength ──────────────────────────────── */
+      .pw-strength-wrap {
+        display: grid;
+        gap: 0.4rem;
+        overflow: hidden;
+        max-height: 0;
+        transition: max-height 300ms ease;
+      }
+
+      .pw-strength-wrap.visible {
+        max-height: 60px;
+      }
+
+      .pw-bars {
+        display: flex;
+        gap: 4px;
+      }
+
+      .pw-bar {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255,255,255,0.1);
+        transition: background 300ms ease;
+      }
+
+      .pw-bar.filled-weak   { background: var(--danger); }
+      .pw-bar.filled-fair   { background: var(--warning); }
+      .pw-bar.filled-strong { background: var(--accent-soft); }
+
+      .pw-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      /* ── Remember / row ─────────────────────────────────── */
+      .row-check {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-top: 0.15rem;
+      }
+
+      .custom-check {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid var(--border);
+        border-radius: 5px;
+        background: transparent;
+        cursor: pointer;
+        flex-shrink: 0;
+        position: relative;
+        transition: border-color var(--transition), background var(--transition);
+      }
+
+      .custom-check:checked {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .custom-check:checked::after {
+        content: "✓";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        color: #07111f;
+        font-weight: 800;
+      }
+
+      .check-label {
+        font-size: 0.85rem;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      /* ── Submit button ──────────────────────────────────── */
+      .submit-btn {
+        width: 100%;
+        padding: 0.92rem;
+        border: none;
+        border-radius: var(--radius-input);
+        background: linear-gradient(135deg, var(--accent) 0%, #3ec4f0 50%, var(--accent-warm) 100%);
+        background-size: 200% auto;
+        color: #04111e;
+        font: 600 1rem var(--font-body);
+        cursor: pointer;
+        transition: background-position 400ms ease, transform 150ms ease, box-shadow 200ms ease, opacity 200ms ease;
+        box-shadow: 0 8px 24px rgba(82,214,255,0.28);
+        position: relative;
+        overflow: hidden;
+        margin-top: 0.4rem;
+      }
+
+      .submit-btn:hover {
+        background-position: right center;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 36px rgba(82,214,255,0.35);
+      }
+
+      .submit-btn:active { transform: translateY(0); }
+
+      .submit-btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .submit-btn-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: opacity 200ms ease;
+      }
+
+      /* Spinner ───────────────────────────────────────────── */
+      .spinner {
+        display: none;
+        position: absolute;
+        inset: 0;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .spinner.show { display: flex; }
+
+      .spinner-ring {
+        width: 22px;
+        height: 22px;
+        border: 3px solid rgba(4,17,30,0.3);
+        border-top-color: #04111e;
+        border-radius: 50%;
+        animation: spin 700ms linear infinite;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* ── Divider ────────────────────────────────────────── */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin: 0.25rem 0;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ── OAuth buttons ──────────────────────────────────── */
+      .oauth-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+
+      .oauth-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-input);
+        background: rgba(255,255,255,0.04);
+        color: var(--muted);
+        font: 0.88rem var(--font-body);
+        cursor: pointer;
+        transition: border-color var(--transition), background var(--transition), color var(--transition), transform 150ms ease;
+      }
+
+      .oauth-btn:hover {
+        border-color: rgba(82,214,255,0.4);
+        background: rgba(82,214,255,0.06);
+        color: var(--text);
+        transform: translateY(-1px);
+      }
+
+      .oauth-icon { font-size: 1.05rem; }
+
+      /* ── Success overlay ─────────────────────────────────── */
+      .success-overlay {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 2rem 0;
+        text-align: center;
+      }
+
+      .success-overlay.show { display: flex; }
+
+      .success-circle {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(130,255,195,0.2), rgba(82,214,255,0.2));
+        border: 2px solid var(--accent-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        animation: pop-in 500ms cubic-bezier(0.34,1.56,0.64,1) forwards;
+      }
+
+      @keyframes pop-in {
+        0%  { transform: scale(0.4); opacity: 0; }
+        100%{ transform: scale(1);   opacity: 1; }
+      }
+
+      .success-title {
+        font-family: var(--font-head);
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .success-sub {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .progress-bar-wrap {
+        width: 100%;
+        height: 4px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+        animation: fill-bar 2s ease forwards;
+      }
+
+      @keyframes fill-bar {
+        to { width: 100%; }
+      }
+
+      /* ── Footer link ────────────────────────────────────── */
+      .form-footer {
+        text-align: center;
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin-top: 0.5rem;
+      }
+
+      .form-footer a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color var(--transition);
+      }
+
+      .form-footer a:hover { color: var(--accent-soft); }
+
+      /* ── Toast notification ─────────────────────────────── */
+      #toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: rgba(13,25,43,0.96);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 0.75rem 1.25rem;
+        font-size: 0.88rem;
+        color: var(--text);
+        z-index: 9999;
+        backdrop-filter: blur(14px);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: transform 350ms cubic-bezier(0.34,1.2,0.64,1), opacity 300ms ease;
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      #toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      /* ── Input row (name split) ─────────────────────────── */
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+
+      /* ── Responsive ─────────────────────────────────────── */
+      @media (max-width: 860px) {
+        .page { grid-template-columns: 1fr; }
+        .info-side { display: none; }
+        .form-side { padding: 2rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Animated background -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <!-- Toast -->
+    <div id="toast" role="alert" aria-live="polite"></div>
+
+    <div class="page">
+      <!-- Left info panel -->
+      <aside class="info-side" aria-label="PulseGrid overview">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">⚡</div>
+          <span class="brand-name">PulseGrid</span>
+        </div>
+
+        <div>
+          <h1 class="info-headline">
+            Live ops<br />command<br /><span>center.</span>
+          </h1>
+          <p class="info-body">
+            Monitor DAU, revenue, retention, and player health across every title — in real time.
+          </p>
+        </div>
+
+        <div class="features" aria-label="Key features">
+          <div class="feature-item">
+            <div class="feature-dot" aria-hidden="true">📊</div>
+            <div class="feature-text">
+              <strong>Real-time dashboards</strong>
+              <span>Game KPIs updated every 5 seconds</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-dot" aria-hidden="true">🌍</div>
+            <div class="feature-text">
+              <strong>Global server map</strong>
+              <span>Latency and concurrency by region</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-dot" aria-hidden="true">🚨</div>
+            <div class="feature-text">
+              <strong>Priority alerts</strong>
+              <span>Instant ops signals for your live-ops team</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live counters -->
+        <div class="live-strip" aria-label="Platform statistics">
+          <div class="live-stat">
+            <span class="live-stat-value" id="counter-dau">0</span>
+            <span class="live-stat-label">DAU today</span>
+          </div>
+          <div class="live-stat">
+            <span class="live-stat-value" id="counter-matches">0</span>
+            <span class="live-stat-label">Active matches</span>
+          </div>
+          <div class="live-stat">
+            <span class="live-stat-value" id="counter-titles">0</span>
+            <span class="live-stat-label">Titles tracked</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right form panel -->
+      <main class="form-side">
+        <div class="auth-card" role="main" aria-label="Authentication">
+          <!-- Tab switch -->
+          <div class="tab-strip" role="tablist" aria-label="Sign in or create an account">
+            <button class="tab-btn active" id="tab-login" role="tab" aria-selected="true" aria-controls="form-login">Sign in</button>
+            <button class="tab-btn" id="tab-signup" role="tab" aria-selected="false" aria-controls="form-signup">Create account</button>
+          </div>
+
+          <!-- Success overlay (shared) -->
+          <div class="success-overlay" id="success-overlay" aria-live="polite" aria-label="Authentication successful">
+            <div class="success-circle" aria-hidden="true">✓</div>
+            <div class="success-title" id="success-title">Welcome back!</div>
+            <div class="success-sub" id="success-sub">Redirecting to your dashboard…</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- ── LOGIN FORM ─── -->
+          <form class="auth-form active" id="form-login" novalidate autocomplete="on" aria-label="Sign in form">
+            <div>
+              <h2 class="card-title">Welcome back</h2>
+              <p class="card-sub">Sign in to access your analytics workspace.</p>
+            </div>
+
+            <!-- Email -->
+            <div class="field-group">
+              <label class="field-label" for="login-email">Email</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">✉</span>
+                <input
+                  class="field-input"
+                  type="email"
+                  id="login-email"
+                  name="email"
+                  placeholder="you@studio.com"
+                  autocomplete="email"
+                  spellcheck="false"
+                  aria-required="true"
+                  aria-describedby="login-email-err"
+                />
+                <span class="input-status" id="login-email-status" aria-hidden="true"></span>
+              </div>
+              <div class="field-error" id="login-email-err" role="alert"></div>
+            </div>
+
+            <!-- Password -->
+            <div class="field-group">
+              <label class="field-label" for="login-password">
+                Password
+                <a href="#" id="forgot-link" aria-label="Forgot your password?">Forgot password?</a>
+              </label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">🔒</span>
+                <input
+                  class="field-input"
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                  aria-required="true"
+                  aria-describedby="login-pw-err"
+                />
+                <button type="button" class="pw-toggle" id="login-pw-toggle" aria-label="Toggle password visibility" aria-pressed="false">👁</button>
+              </div>
+              <div class="field-error" id="login-pw-err" role="alert"></div>
+            </div>
+
+            <!-- Remember me -->
+            <div class="row-check">
+              <input class="custom-check" type="checkbox" id="remember-me" name="remember" />
+              <label class="check-label" for="remember-me">Keep me signed in</label>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="submit-btn" id="login-submit">
+              <span class="submit-btn-inner">Sign in →</span>
+              <span class="spinner" aria-hidden="true"><span class="spinner-ring"></span></span>
+            </button>
+
+            <!-- OAuth -->
+            <div class="divider">or continue with</div>
+            <div class="oauth-row">
+              <button type="button" class="oauth-btn" id="oauth-google" aria-label="Continue with Google">
+                <span class="oauth-icon">🌐</span> Google
+              </button>
+              <button type="button" class="oauth-btn" id="oauth-discord" aria-label="Continue with Discord">
+                <span class="oauth-icon">💬</span> Discord
+              </button>
+            </div>
+
+            <p class="form-footer">
+              Don't have an account? <a id="go-signup" tabindex="0">Create one</a>
+            </p>
+          </form>
+
+          <!-- ── SIGNUP FORM ─── -->
+          <form class="auth-form" id="form-signup" novalidate autocomplete="on" aria-label="Create account form">
+            <div>
+              <h2 class="card-title">Create account</h2>
+              <p class="card-sub">Start monitoring your titles in under a minute.</p>
+            </div>
+
+            <!-- Name row -->
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="signup-fname">First name</label>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">👤</span>
+                  <input class="field-input" type="text" id="signup-fname" name="fname" placeholder="Alex" autocomplete="given-name" aria-required="true" aria-describedby="signup-fname-err" />
+                </div>
+                <div class="field-error" id="signup-fname-err" role="alert"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="signup-lname">Last name</label>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">👤</span>
+                  <input class="field-input" type="text" id="signup-lname" name="lname" placeholder="Rivera" autocomplete="family-name" aria-required="true" aria-describedby="signup-lname-err" />
+                </div>
+                <div class="field-error" id="signup-lname-err" role="alert"></div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="field-group">
+              <label class="field-label" for="signup-email">Work email</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">✉</span>
+                <input class="field-input" type="email" id="signup-email" name="email" placeholder="you@studio.com" autocomplete="email" spellcheck="false" aria-required="true" aria-describedby="signup-email-err" />
+                <span class="input-status" id="signup-email-status" aria-hidden="true"></span>
+              </div>
+              <div class="field-error" id="signup-email-err" role="alert"></div>
+            </div>
+
+            <!-- Password + strength -->
+            <div class="field-group">
+              <label class="field-label" for="signup-password">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">🔒</span>
+                <input class="field-input" type="password" id="signup-password" name="password" placeholder="Min. 8 characters" autocomplete="new-password" aria-required="true" aria-describedby="signup-pw-err signup-pw-strength" />
+                <button type="button" class="pw-toggle" id="signup-pw-toggle" aria-label="Toggle password visibility" aria-pressed="false">👁</button>
+              </div>
+              <div class="pw-strength-wrap" id="signup-pw-strength" aria-live="polite">
+                <div class="pw-bars">
+                  <div class="pw-bar" id="bar-1"></div>
+                  <div class="pw-bar" id="bar-2"></div>
+                  <div class="pw-bar" id="bar-3"></div>
+                  <div class="pw-bar" id="bar-4"></div>
+                </div>
+                <div class="pw-label" id="pw-strength-label">Enter a password</div>
+              </div>
+              <div class="field-error" id="signup-pw-err" role="alert"></div>
+            </div>
+
+            <!-- Terms check -->
+            <div class="row-check">
+              <input class="custom-check" type="checkbox" id="terms-check" name="terms" aria-required="true" />
+              <label class="check-label" for="terms-check">I agree to the <a href="#" style="color:var(--accent);text-decoration:none;">Terms of Service</a></label>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="submit-btn" id="signup-submit">
+              <span class="submit-btn-inner">Create account →</span>
+              <span class="spinner" aria-hidden="true"><span class="spinner-ring"></span></span>
+            </button>
+
+            <!-- OAuth -->
+            <div class="divider">or sign up with</div>
+            <div class="oauth-row">
+              <button type="button" class="oauth-btn" id="oauth-google-signup" aria-label="Sign up with Google">
+                <span class="oauth-icon">🌐</span> Google
+              </button>
+              <button type="button" class="oauth-btn" id="oauth-discord-signup" aria-label="Sign up with Discord">
+                <span class="oauth-icon">💬</span> Discord
+              </button>
+            </div>
+
+            <p class="form-footer">Already have an account? <a id="go-login" tabindex="0">Sign in</a></p>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script>
+    /* ═══════════════════════════════════════════════
+       Particle background canvas
+    ═══════════════════════════════════════════════ */
+    /* ═══════════════════════════════════════════════
+       Auth guard — skip login if already logged in
+    ═══════════════════════════════════════════════ */
+    if (sessionStorage.getItem("pg_user")) {
+      window.location.replace("./index.html");
+    }
+
+    (function () {
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let W, H, particles;
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      function initParticles() {
+        particles = Array.from({ length: 60 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.5 + 0.4,
+          dx: (Math.random() - 0.5) * 0.3,
+          dy: (Math.random() - 0.5) * 0.3,
+          alpha: Math.random() * 0.4 + 0.1,
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach((p, i) => {
+          p.x += p.dx;
+          p.y += p.dy;
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          if (p.y > H) p.y = 0;
+
+          // Draw dot
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(82,214,255,${p.alpha})`;
+          ctx.fill();
+
+          // Connect nearby
+          particles.forEach((q, j) => {
+            if (j <= i) return;
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 110) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(82,214,255,${0.05 * (1 - dist / 110)})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          });
+        });
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      initParticles();
+      draw();
+      window.addEventListener("resize", () => { resize(); initParticles(); });
+    })();
+
+    /* ═══════════════════════════════════════════════
+       Animated live counters
+    ═══════════════════════════════════════════════ */
+    function animateCounter(id, target, suffix, duration) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = formatNum(Math.round(ease * target)) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function formatNum(n) {
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + "M";
+      if (n >= 1_000)     return (n / 1_000).toFixed(1) + "K";
+      return String(n);
+    }
+
+    setTimeout(() => {
+      animateCounter("counter-dau",     4870000, "", 1800);
+      animateCounter("counter-matches", 214000,  "", 1600);
+      animateCounter("counter-titles",  3,        "", 900);
+    }, 600);
+
+    // Jitter live counters every few seconds
+    setInterval(() => {
+      const el = document.getElementById("counter-matches");
+      if (el) {
+        const cur = parseFloat(el.textContent) * 1000;
+        const next = Math.max(190000, cur + (Math.random() > 0.5 ? 1 : -1) * Math.floor(Math.random() * 1200));
+        animateCounter("counter-matches", next, "", 800);
+      }
+    }, 3500);
+
+    /* ═══════════════════════════════════════════════
+       Tab switching
+    ═══════════════════════════════════════════════ */
+    const tabLogin  = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const formLogin  = document.getElementById("form-login");
+    const formSignup = document.getElementById("form-signup");
+
+    function switchTab(show) {
+      const isLogin = show === "login";
+      tabLogin.classList.toggle("active", isLogin);
+      tabSignup.classList.toggle("active", !isLogin);
+      tabLogin.setAttribute("aria-selected", isLogin);
+      tabSignup.setAttribute("aria-selected", !isLogin);
+      formLogin.classList.toggle("active", isLogin);
+      formSignup.classList.toggle("active", !isLogin);
+      hideSuccess();
+      clearErrors();
+    }
+
+    tabLogin.addEventListener("click",  () => switchTab("login"));
+    tabSignup.addEventListener("click", () => switchTab("signup"));
+    document.getElementById("go-signup").addEventListener("click",  () => switchTab("signup"));
+    document.getElementById("go-login").addEventListener("click",   () => switchTab("login"));
+
+    /* ═══════════════════════════════════════════════
+       Toast helper
+    ═══════════════════════════════════════════════ */
+    let toastTimeout;
+    function showToast(icon, msg) {
+      const toast = document.getElementById("toast");
+      toast.innerHTML = `<span>${icon}</span> ${msg}`;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    /* ═══════════════════════════════════════════════
+       Password toggle
+    ═══════════════════════════════════════════════ */
+    function setupPwToggle(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn   = document.getElementById(btnId);
+      if (!input || !btn) return;
+      btn.addEventListener("click", () => {
+        const isText = input.type === "text";
+        input.type = isText ? "password" : "text";
+        btn.textContent = isText ? "👁" : "🙈";
+        btn.setAttribute("aria-pressed", !isText);
+        input.focus();
+      });
+    }
+
+    setupPwToggle("login-password",  "login-pw-toggle");
+    setupPwToggle("signup-password", "signup-pw-toggle");
+
+    /* ═══════════════════════════════════════════════
+       Email validation feedback
+    ═══════════════════════════════════════════════ */
+    function setupEmailFeedback(inputId, statusId) {
+      const input  = document.getElementById(inputId);
+      const status = document.getElementById(statusId);
+      if (!input || !status) return;
+      input.addEventListener("input", () => {
+        const val = input.value.trim();
+        if (!val) {
+          input.classList.remove("success", "error");
+          status.className = "input-status";
+          return;
+        }
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        input.classList.toggle("success", valid);
+        input.classList.toggle("error", !valid);
+        status.textContent = valid ? "✓" : "✕";
+        status.className   = `input-status show ${valid ? "ok" : "bad"}`;
+      });
+    }
+
+    setupEmailFeedback("login-email",  "login-email-status");
+    setupEmailFeedback("signup-email", "signup-email-status");
+
+    /* ═══════════════════════════════════════════════
+       Password strength meter
+    ═══════════════════════════════════════════════ */
+    document.getElementById("signup-password").addEventListener("input", function () {
+      const val = this.value;
+      const wrap = document.getElementById("signup-pw-strength");
+      const label = document.getElementById("pw-strength-label");
+      const bars  = [1,2,3,4].map(i => document.getElementById(`bar-${i}`));
+
+      if (!val) {
+        wrap.classList.remove("visible");
+        bars.forEach(b => b.className = "pw-bar");
+        return;
+      }
+
+      wrap.classList.add("visible");
+      let score = 0;
+      if (val.length >= 8)          score++;
+      if (val.length >= 12)         score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val))        score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const clamped = Math.min(score, 4);
+
+      const levels  = ["", "weak", "fair", "strong", "strong"];
+      const labelTx = ["", "Weak", "Fair", "Good", "Strong ✓"];
+      const cls     = ["", "filled-weak", "filled-fair", "filled-strong", "filled-strong"];
+
+      bars.forEach((b, i) => {
+        b.className = "pw-bar" + (i < clamped ? ` ${cls[clamped]}` : "");
+      });
+
+      label.textContent = labelTx[clamped] || "Enter a password";
+    });
+
+    /* ═══════════════════════════════════════════════
+       Validation helpers
+    ═══════════════════════════════════════════════ */
+    function showError(errId, msg) {
+      const el = document.getElementById(errId);
+      if (!el) return;
+      el.textContent = "⚠ " + msg;
+      el.classList.add("show");
+    }
+
+    function clearError(errId) {
+      const el = document.getElementById(errId);
+      if (el) { el.textContent = ""; el.classList.remove("show"); }
+    }
+
+    function clearErrors() {
+      document.querySelectorAll(".field-error").forEach(e => {
+        e.textContent = "";
+        e.classList.remove("show");
+      });
+      document.querySelectorAll(".field-input").forEach(i => {
+        i.classList.remove("error", "success");
+      });
+      document.querySelectorAll(".input-status").forEach(s => {
+        s.className = "input-status";
+      });
+    }
+
+    function markError(inputId, errId, msg) {
+      const input = document.getElementById(inputId);
+      if (input) { input.classList.add("error"); input.classList.remove("success"); input.focus(); }
+      showError(errId, msg);
+    }
+
+    /* ═══════════════════════════════════════════════
+       Submit loading state
+    ═══════════════════════════════════════════════ */
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const inner   = btn.querySelector(".submit-btn-inner");
+      const spinner = btn.querySelector(".spinner");
+      btn.classList.toggle("loading", loading);
+      if (inner)   inner.style.opacity = loading ? "0" : "1";
+      if (spinner) spinner.classList.toggle("show", loading);
+    }
+
+    /* ═══════════════════════════════════════════════
+       Success overlay
+    ═══════════════════════════════════════════════ */
+    function showSuccess(title, sub) {
+      document.getElementById("success-title").textContent = title;
+      document.getElementById("success-sub").textContent   = sub;
+      document.getElementById("success-overlay").classList.add("show");
+      formLogin.classList.remove("active");
+      formSignup.classList.remove("active");
+    }
+
+    function hideSuccess() {
+      document.getElementById("success-overlay").classList.remove("show");
+    }
+
+    /* ═══════════════════════════════════════════════
+       Login form submit
+    ═══════════════════════════════════════════════ */
+    formLogin.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById("login-email").value.trim();
+      const pw    = document.getElementById("login-password").value;
+      let ok = true;
+
+      if (!email) {
+        markError("login-email", "login-email-err", "Email is required.");
+        ok = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        markError("login-email", "login-email-err", "Enter a valid email address.");
+        ok = false;
+      }
+
+      if (!pw) {
+        markError("login-password", "login-pw-err", "Password is required.");
+        ok = false;
+      } else if (pw.length < 6) {
+        markError("login-password", "login-pw-err", "Password must be at least 6 characters.");
+        ok = false;
+      }
+
+      if (!ok) return;
+
+      setLoading("login-submit", true);
+
+      // Simulate API call
+      setTimeout(() => {
+        setLoading("login-submit", false);
+        // Persist session
+        const name = email.split("@")[0];
+        sessionStorage.setItem("pg_user", JSON.stringify({ name, email, avatar: name[0].toUpperCase() }));
+        showSuccess("Welcome back! 👋", "Redirecting to your dashboard…");
+        setTimeout(() => {
+          window.location.href = "./index.html";
+        }, 2200);
+      }, 1800);
+    });
+
+    /* ═══════════════════════════════════════════════
+       Signup form submit
+    ═══════════════════════════════════════════════ */
+    formSignup.addEventListener("submit", function (e) {
+      e.preventDefault();
+      clearErrors();
+
+      const fname = document.getElementById("signup-fname").value.trim();
+      const lname = document.getElementById("signup-lname").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const pw    = document.getElementById("signup-password").value;
+      const terms = document.getElementById("terms-check").checked;
+      let ok = true;
+
+      if (!fname) { markError("signup-fname", "signup-fname-err", "First name required."); ok = false; }
+      if (!lname) { markError("signup-lname", "signup-lname-err", "Last name required."); ok = false; }
+
+      if (!email) {
+        markError("signup-email", "signup-email-err", "Email is required."); ok = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        markError("signup-email", "signup-email-err", "Enter a valid email address."); ok = false;
+      }
+
+      if (!pw) {
+        markError("signup-password", "signup-pw-err", "Password is required."); ok = false;
+      } else if (pw.length < 8) {
+        markError("signup-password", "signup-pw-err", "Password must be at least 8 characters."); ok = false;
+      }
+
+      if (!terms) {
+        showToast("⚠", "Please accept the Terms of Service.");
+        ok = false;
+      }
+
+      if (!ok) return;
+
+      setLoading("signup-submit", true);
+
+      setTimeout(() => {
+        setLoading("signup-submit", false);
+        // Persist session
+        sessionStorage.setItem("pg_user", JSON.stringify({
+          name: fname + " " + lname,
+          email,
+          avatar: fname[0].toUpperCase(),
+        }));
+        showSuccess(`Account created! 🎉`, "Setting up your workspace…");
+        setTimeout(() => {
+          window.location.href = "./index.html";
+        }, 2200);
+      }, 2000);
+    });
+
+    /* ═══════════════════════════════════════════════
+       OAuth buttons — redirect to server routes
+    ═══════════════════════════════════════════════ */
+    document.getElementById("oauth-google").addEventListener("click", () => {
+      showToast("🌐", "Connecting to Google…");
+      setTimeout(() => { window.location.href = "/auth/google"; }, 600);
+    });
+    document.getElementById("oauth-discord").addEventListener("click", () => {
+      showToast("💬", "Connecting to Discord…");
+      setTimeout(() => { window.location.href = "/auth/discord"; }, 600);
+    });
+    document.getElementById("oauth-google-signup").addEventListener("click", () => {
+      showToast("🌐", "Connecting to Google…");
+      setTimeout(() => { window.location.href = "/auth/google"; }, 600);
+    });
+    document.getElementById("oauth-discord-signup").addEventListener("click", () => {
+      showToast("💬", "Connecting to Discord…");
+      setTimeout(() => { window.location.href = "/auth/discord"; }, 600);
+    });
+
+    /* Handle OAuth error params from server redirects */
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("error");
+      const errorMessages = {
+        "google-not-configured": "Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID to .env",
+        "google-failed":         "Google sign-in failed. Please try again.",
+        "discord-not-configured": "Discord OAuth is not configured yet. Add DISCORD_CLIENT_ID to .env",
+        "discord-failed":         "Discord sign-in failed. Please try again.",
+      };
+      if (err && errorMessages[err]) {
+        setTimeout(() => showToast("⚠️", errorMessages[err]), 400);
+        // Clean the URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    })();
+
+    /* ═══════════════════════════════════════════════
+       Forgot password (demo)
+    ═══════════════════════════════════════════════ */
+    document.getElementById("forgot-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        markError("login-email", "login-email-err", "Enter your email first, then click Forgot password.");
+        return;
+      }
+      showToast("📩", `Reset link sent to ${email}`);
+    });
+
+    /* ═══════════════════════════════════════════════
+       Keyboard UX — Enter on 'go-*' anchors
+    ═══════════════════════════════════════════════ */
+    ["go-signup", "go-login"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") el.click();
+      });
+    });
+    </script>
+  </body>
+</html>

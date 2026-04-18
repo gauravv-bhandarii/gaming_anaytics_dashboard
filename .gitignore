@@ -1,0 +1,16 @@
+# ── Dependencies ──────────────────────────────────────────────────
+node_modules/
+
+# ── Environment variables (NEVER commit real secrets) ─────────────
+.env
+
+# ── OS / editor junk ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+*.suo
+*.user
+
+# ── Logs ──────────────────────────────────────────────────────────
+npm-debug.log*
+*.log
